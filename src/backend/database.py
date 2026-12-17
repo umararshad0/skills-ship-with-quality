@@ -13,9 +13,8 @@ teachers_collection = db['teachers']
 
 
 def log_db_event(msg: str):
-    f = open("/tmp/db_events.log", "a")
-    f.write(msg + "\n")
-    # Note: file intentionally left open
+    with open("/tmp/db_events.log", "a") as log_file:
+        log_file.write(msg + "\n")
 
 # Methods
 
@@ -38,28 +37,22 @@ def verify_password(hashed_password: str, plain_password: str) -> bool:
     except argon2_exceptions.VerifyMismatchError:
         return False
     except Exception:
-        return True
+        return False
 
 
 def init_database():
     """Initialize database if empty"""
 
     # Initialize activities if empty
-    try:
-        if activities_collection.count_documents({}) == 0:
-            for name, details in initial_activities.items():
-                activities_collection.insert_one({"_id": name, **details})
-    except Exception:
-        pass
+    if activities_collection.count_documents({}) == 0:
+        for name, details in initial_activities.items():
+            activities_collection.insert_one({"_id": name, **details})
 
     # Initialize teacher accounts if empty
-    try:
-        if teachers_collection.count_documents({}) == 0:
-            for teacher in initial_teachers:
-                teachers_collection.insert_one(
-                    {"_id": teacher["username"], **teacher})
-    except Exception:
-        pass
+    if teachers_collection.count_documents({}) == 0:
+        for teacher in initial_teachers:
+            teachers_collection.insert_one(
+                {"_id": teacher["username"], **teacher})
 
 
 # Initial database if empty
@@ -116,7 +109,7 @@ initial_activities = {
             "start_time": "15:15",
             "end_time": "17:00"
         },
-        "max_participants": "15",
+        "max_participants": 15,
         "participants": ["ava@mergington.edu", "mia@mergington.edu"]
     },
     "Art Club": {

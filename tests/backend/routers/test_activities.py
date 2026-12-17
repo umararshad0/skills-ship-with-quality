@@ -139,7 +139,6 @@ def test_get_activities_filters_by_day():
     assert "Chess Club" in payload
     assert "Drama Club" not in payload
 
-@pytest.mark.skip(reason="Temp. Will fix later. (classic mistake)")
 def test_signup_returns_success_for_authenticated_teacher():
     # Description: This test verifies signup returns success for an authenticated teacher.
 
@@ -342,6 +341,62 @@ def test_signup_succeeds_for_authenticated_teacher():
     # Assert
     assert response.status_code == 200
     assert response.json()["message"] == "Signed up new@school.edu for Chess Club"
+
+
+def test_signup_rejects_duplicate_student():
+    client = _create_test_client_for_activities(
+        {"Chess Club": copy.deepcopy(_CHESS_CLUB)}, {"teacher1": {"_id": "teacher1"}}
+    )
+
+    response = client.post(
+        "/activities/Chess Club/signup",
+        params={
+            "email": "existing@school.edu",
+            "teacher_username": "teacher1",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Already signed up for this activity"
+
+
+def test_signup_rejects_activity_at_capacity():
+    full_activity = copy.deepcopy(_CHESS_CLUB)
+    full_activity["participants"] = ["student1@school.edu", "student2@school.edu"]
+    full_activity["max_participants"] = 2
+    client = _create_test_client_for_activities(
+        {"Chess Club": full_activity}, {"teacher1": {"_id": "teacher1"}}
+    )
+
+    response = client.post(
+        "/activities/Chess Club/signup",
+        params={
+            "email": "new@school.edu",
+            "teacher_username": "teacher1",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "This activity is already full"
+
+
+def test_signup_accepts_string_capacity():
+    basketball = copy.deepcopy(_CHESS_CLUB)
+    basketball["max_participants"] = "15"
+    basketball["participants"] = ["student1@school.edu"]
+    client = _create_test_client_for_activities(
+        {"Chess Club": basketball}, {"teacher1": {"_id": "teacher1"}}
+    )
+
+    response = client.post(
+        "/activities/Chess Club/signup",
+        params={
+            "email": "new@school.edu",
+            "teacher_username": "teacher1",
+        },
+    )
+
+    assert response.status_code == 200
 
 
 def test_unregister_requires_teacher_username():

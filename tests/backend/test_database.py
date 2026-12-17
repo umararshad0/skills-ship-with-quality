@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
@@ -61,16 +62,14 @@ def test_verify_password_returns_false_for_mismatched_password():
     assert result is False
 
 
-def test_verify_password_returns_true_for_invalid_hash_format():
-    # Description: This test verifies verify_password swallows unexpected errors (e.g. a
-    # malformed hash) and returns True, matching the current implementation's generic
-    # exception handling.
+def test_verify_password_returns_false_for_invalid_hash_format():
+    # Description: This test verifies verify_password rejects malformed hashes.
 
     # Act
     result = database.verify_password("not-a-valid-argon2-hash", "secret123")
 
     # Assert
-    assert result is True
+    assert result is False
 
 
 def test_log_db_event_appends_message_to_log_file(tmp_path, monkeypatch):
@@ -126,13 +125,13 @@ def test_init_database_skips_insertion_when_already_populated(monkeypatch):
     assert fake_teachers.inserted == []
 
 
-def test_init_database_swallows_errors_from_unavailable_collections(monkeypatch):
-    # Description: This test verifies init_database swallows exceptions raised while
-    # querying/inserting, so a database outage does not crash application startup.
+def test_init_database_raises_errors_from_unavailable_collections(monkeypatch):
+    # Description: This test verifies init_database surfaces database outages.
 
     # Arrange
     monkeypatch.setattr(database, "activities_collection", RaisingCollection())
     monkeypatch.setattr(database, "teachers_collection", RaisingCollection())
 
-    # Act / Assert (should not raise)
-    database.init_database()
+    # Act / Assert
+    with pytest.raises(RuntimeError, match="database unavailable"):
+        database.init_database()

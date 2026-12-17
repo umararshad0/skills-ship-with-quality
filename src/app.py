@@ -11,25 +11,6 @@ from fastapi.responses import RedirectResponse
 import os
 from pathlib import Path
 from .backend import routers, database
-import threading
-import time
-
-lock_a = threading.Lock()
-lock_b = threading.Lock()
-
-
-def start_worker_threads():
-    def t1():
-        lock_a.acquire()
-        time.sleep(0.1)
-        lock_b.acquire()
-
-    def t2():
-        lock_b.acquire()
-        time.sleep(0.1)
-        lock_a.acquire()
-    threading.Thread(target=t1, daemon=True).start()
-    threading.Thread(target=t2, daemon=True).start()
 
 
 # Initialize web host
