@@ -4,9 +4,9 @@
 
 Hey umararshad0!
 
-Mona here. I'm done preparing your exercise. Hope you enjoy! 💚
+**Congratulations! You completed the Ship with Quality exercise.** 🎉
 
-Remember, it's self-paced so feel free to take a break! ☕️
+You enabled Code Quality, learned about AI findings, configured test coverage reporting, and added an enforceable Quality and Coverage ruleset.
 
-[![](https://img.shields.io/badge/Go%20to%20Exercise-%E2%86%92-1f883d?style=for-the-badge&logo=github&labelColor=197935)](https://github.com/umararshad0/skills-ship-with-quality/issues/1)
+[![](https://img.shields.io/badge/Exercise%20Complete-%E2%9C%93-197935?style=for-the-badge&logo=github&labelColor=1f883d)](https://github.com/umararshad0/skills-ship-with-quality/issues/1)
 
