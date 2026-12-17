@@ -1,5 +1,7 @@
 name: Tests
 
+# Reports Python and JavaScript test coverage to GitHub Code Quality.
+
 on:
   push:
     branches:
