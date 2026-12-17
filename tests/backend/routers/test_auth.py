@@ -19,7 +19,11 @@ class FakeTeachersCollection:
 
 def _create_test_client_for_auth(teachers_data: dict) -> TestClient:
     auth_router.teachers_collection = FakeTeachersCollection(teachers_data)
-    auth_router.verify_password = lambda stored, supplied: stored == supplied
+
+    def verify_password(stored, supplied):
+        return stored == supplied
+
+    auth_router.verify_password = verify_password
 
     app = FastAPI()
     app.include_router(auth_router.router)
